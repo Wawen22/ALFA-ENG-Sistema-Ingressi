@@ -18,6 +18,7 @@ export interface Visitatore {
   Commessa?: string;
   Attivita?: string;
   VideoTutorialVisto?: boolean; // Flag Yes/No per tutorial sicurezza
+  otp?: number | null; // OTP attivo a 6 cifre (null = nessun OTP in corso)
 }
 
 /**
@@ -315,6 +316,25 @@ export class SharePointService {
   }
 
   /**
+   * Salva o cancella l'OTP attivo per un visitatore.
+   * Passa otp = stringa a 6 cifre per salvare, null per cancellare dopo l'uso.
+   * Usa una PATCH diretta perché mapVisitatoreToInternal salta i valori null.
+   */
+  async saveOtp(itemId: string, otp: string | null): Promise<void> {
+    try {
+      const columnMap = await this.ensureColumnMap();
+      const internalField = columnMap["otp"] || "otp";
+      await this.graphClient
+        .api(`/sites/${this.siteId}/lists/${this.listId}/items/${itemId}/fields`)
+        .patch({ [internalField]: otp !== null ? parseInt(otp, 10) : null });
+      console.log(otp !== null ? `✅ OTP ${otp} salvato per item ${itemId}` : `✅ OTP cancellato per item ${itemId}`);
+    } catch (error: any) {
+      console.error("❌ Error saving OTP to SharePoint:", error);
+      throw error;
+    }
+  }
+
+  /**
    * Elimina un visitatore
    */
   async deleteVisitatore(itemId: string) {
@@ -534,6 +554,7 @@ export class SharePointService {
     Progetto: "Progetto",
     Commessa: "Commessa",
     Attivita: "Attivita",
+    otp: "otp",
   };
 
   /**
@@ -665,6 +686,7 @@ export class SharePointService {
       Progetto: getValue("Progetto", "field_10", "Project"),
       Commessa: getValue("Commessa", "field_11", "Order"),
       Attivita: getValue("Attivita", "Attività", "field_12", "Activity"),
+      otp: getValue("otp", "OTP"),
     };
 
     return {
@@ -740,6 +762,7 @@ export class SharePointService {
         "Progetto",
         "Commessa",
         "Attivita",
+        "otp",
       ];
 
       const map: Record<string, string> = {};

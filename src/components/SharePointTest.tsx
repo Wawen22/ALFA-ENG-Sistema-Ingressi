@@ -174,6 +174,7 @@ function SharePointTest({ refreshKey = 0 }: { refreshKey?: number }) {
                   <th style={styles.th}>Email</th>
                   <th style={styles.th}>Categoria</th>
                   <th style={styles.th}>Azienda</th>
+                  <th style={styles.th}>OTP</th>
                   <th style={{ ...styles.th, textAlign: "right" }}>Azioni</th>
               </tr>
             </thead>
@@ -198,6 +199,13 @@ function SharePointTest({ refreshKey = 0 }: { refreshKey?: number }) {
                     <td style={styles.td}>{v.fields.Email || "-"}</td>
                     <td style={styles.td}>{v.fields.Categoria || "-"}</td>
                     <td style={styles.td}>{v.fields.Azienda || "-"}</td>
+                    <td style={styles.td}>
+                      {v.fields.otp ? (
+                        <span style={styles.otpBadge}>{v.fields.otp}</span>
+                      ) : (
+                        <span style={styles.otpEmpty}>—</span>
+                      )}
+                    </td>
                     <td style={{ ...styles.td, textAlign: "right" }}>
                       <button
                         style={{
@@ -547,5 +555,21 @@ const styles: Record<string, React.CSSProperties> = {
   pageButtonDisabled: {
     opacity: 0.5,
     cursor: "not-allowed",
+  },
+  otpBadge: {
+    display: "inline-block",
+    fontFamily: "monospace",
+    fontSize: "1rem",
+    fontWeight: 800,
+    letterSpacing: "0.15em",
+    background: "#fef3c7",
+    color: "#92400e",
+    border: "1px solid #fcd34d",
+    borderRadius: "8px",
+    padding: "3px 10px",
+  },
+  otpEmpty: {
+    color: "#94a3b8",
+    fontWeight: 600,
   },
 };

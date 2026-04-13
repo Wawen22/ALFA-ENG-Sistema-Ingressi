@@ -692,7 +692,15 @@ export const KioskMain: React.FC<KioskMainProps> = ({ onAdminAccess, canAccessAd
       const code = Math.floor(100000 + Math.random() * 900000).toString();
       setGeneratedOtp(code);
       setEmailAuthVisitatore(visitatore);
-      
+
+      // Salva OTP su SharePoint in modo che l'admin possa leggerlo dal pannello.
+      // Fire-and-forget: non blocca il flusso se la scrittura SP fallisce.
+      if (visitatore.itemId) {
+        sharepointService.saveOtp(visitatore.itemId, code).catch((e) =>
+          console.warn("⚠️ OTP non salvato su SharePoint:", e)
+        );
+      }
+
       // Call Power Automate to send OTP email
       await callPowerAutomate({
         action: otpChannel === "sms" ? "otpsms" : "otp",
@@ -765,6 +773,15 @@ export const KioskMain: React.FC<KioskMainProps> = ({ onAdminAccess, canAccessAd
           : `Accesso consentito per ${visitatore.nome || ""} ${visitatore.cognome || ""}`.trim();
       
       showStatus("success", msg, 3000, emailAuthAction === "uscita" ? t("status.successDefault") : t("status.successDefault"));
+
+      // Cancella OTP da SharePoint dopo uso riuscito. Fire-and-forget.
+      if (visitatore.itemId) {
+        const spForClear = new SharePointService(accessToken2, import.meta.env.VITE_SHAREPOINT_SITE_ID, import.meta.env.VITE_SHAREPOINT_LIST_ID);
+        spForClear.saveOtp(visitatore.itemId, null).catch((e) =>
+          console.warn("⚠️ OTP non cancellato da SharePoint:", e)
+        );
+      }
+
       if (emailAuthAction === "ingresso" && createdAccesso?.id) {
         if (visitatore.videoTutorialSeen) {
           openDestinationModal(createdAccesso.id, visitatore);
